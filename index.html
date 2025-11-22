@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponpes Darul 'Izzi Wadda'wah - Sistem Pendaftaran Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <style>
+        :root {
+            --primary: #2c5f2d;
+            --secondary: #97bc62;
+            --light: #f5f5f5;
+            --dark: #333;
+            --accent: #ffc107;
+            --success: #28a745;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+        }
+        
+        .logo-text h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .logo-text p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        .welcome-banner {
+            background-color: var(--light);
+            padding: 15px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--secondary);
+        }
+        
+        .welcome-banner h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .page {
+            display: none;
+            padding: 30px 0;
+            min-height: 70vh;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(151, 188, 98, 0.2);
+        }
+        
+        .file-input {
+            padding: 8px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: rgba(151, 188, 98, 0.1);
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-confirmed {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-paid {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .login-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .file-list {
+            margin-top: 10px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: var(--light);
+            border-radius: 5px;
+        }
+        
+        .file-icon {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .file-downloads {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .file-downloads h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .download-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background-color: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .download-link:hover {
+            background-color: var(--secondary);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--success);
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background-color: var(--danger);
+        }
+        
+        .notification.info {
+            background-color: var(--info);
+        }
+        
+        .progress-container {
+            margin-top: 10px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 20px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .upload-status {
+            margin-top: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            width: 150px;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ddd;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            z-index: 2;
+        }
+        
+        .step.active .step-number {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .step.completed .step-number {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .step-text {
+            font-size: 0.9rem;
+            text-align: center;
+            color: #666;
+        }
+        
+        .step.active .step-text {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .step::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 70px;
+            width: 80px;
+            height: 2px;
+            background-color: #ddd;
+            z-index: 1;
+        }
+        
+        .step:last-child::after {
+            display: none;
+        }
+        
+        .step.completed::after {
+            background-color: var(--secondary);
+        }
+        
+        .upload-optimization {
+            background-color: #e8f5e8;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .upload-optimization h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .upload-optimization ul {
+            margin-left: 20px;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+        
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .copyright {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Gaya tambahan untuk halaman beranda */
+        .hero-section {
+            background: linear-gradient(rgba(44, 95, 45, 0.8), rgba(44, 95, 45, 0.8)), url('https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 80px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .hero-section h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero-section p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .programs-section {
+            margin: 40px 0;
+        }
+        
+        .program-card {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .program-image {
+            flex: 0 0 250px;
+            background-color: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: var(--primary);
+        }
+        
+        .program-content {
+            flex: 1;
+            padding: 25px;
+        }
+        
+        .program-content h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        .testimonial-section {
+            background-color: var(--light);
+            padding: 40px;
+            border-radius: 10px;
+            margin: 40px 0;
+        }
+        
+        .testimonial {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        
+        .testimonial-author {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* File Preview */
+        .file-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .file-preview img {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 5px;
+        }
+        
+        .file-preview-info {
+            flex: 1;
+        }
+        
+        .file-preview-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .file-preview-size {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .file-remove {
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary);
+        }
+        
+        .dashboard-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .dashboard-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+            }
+            
+            .step {
+                width: 120px;
+            }
+            
+            .step::after {
+                width: 40px;
+                left: 60px;
+            }
+            
+            .program-card {
+                flex-direction: column;
+            }
+            
+            .program-image {
+                flex: 0 0 200px;
+            }
+            
+            .hero-section h1 {
+                font-size: 2rem;
+            }
+            
+            .hero-section p {
+                font-size: 1rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification Element -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Pendaftaran berhasil!</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; color: white; flex-direction: column;">
+        <div class="loading-spinner" style="width: 50px; height: 50px; border-width: 5px;"></div>
+        <p id="loading-text" style="margin-top: 20px; font-size: 1.2rem;">Memproses...</p>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-mosque"></i>
+                    <div class="logo-text">
+                        <h1>Pondok Pesantren Darul 'Izzi Wadda'wah</h1>
+                        <p>Mencerdaskan Generasi Islami</p>
+                    </div>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-page="home">Beranda</a></li>
+                        <li><a href="#" class="nav-link" data-page="registration">Pendaftaran</a></li>
+                        <li><a href="#" class="nav-link" data-page="status">Status Pendaftaran</a></li>
+                        <li><a href="#" class="nav-link" data-page="admin">Admin</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="welcome-banner">
+        <div class="container">
+            <h2>Selamat Datang di Ponpes Darul 'Izzi Wadda'wah</h2>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Halaman Beranda -->
+        <div id="home" class="page active">
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <h1>Mencerdaskan Generasi Islami</h1>
+                <p>Pondok Pesantren Darul 'Izzi Wadda'wah adalah lembaga pendidikan Islam yang berkomitmen untuk mencetak generasi muslim yang berakhlak mulia, berilmu, dan bermanfaat bagi umat.</p>
+                <a href="#" class="btn" id="go-to-registration">Daftar Sekarang</a>
+            </div>
+            
+            <!-- Features Grid -->
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3>Pendidikan Berkualitas</h3>
+                    <p>Kurikulum seimbang antara ilmu agama dan ilmu umum untuk membentuk santri yang siap menghadapi tantangan zaman.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Pengasuhan Islami</h3>
+                    <p>Pembinaan akhlak dan karakter Islami dalam lingkungan yang kondusif untuk perkembangan santri.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3>Program Tahfizh</h3>
+                    <p>Program menghafal Al-Qur'an dengan metode yang efektif dan bimbingan ustadz/ustadzah berpengalaman.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3>Lingkungan Asri</h3>
+                    <p>Lingkungan pondok yang asri dan nyaman untuk mendukung proses belajar mengajar.</p>
+                </div>
+            </div>
+            
+            <!-- Tentang Ponpes -->
+            <div class="card">
+                <h2>Tentang Ponpes Darul 'Izzi Wadda'wah</h2>
+                <p>Pondok Pesantren Darul 'Izzi Wadda'wah adalah lembaga pendidikan Islam yang berkomitmen untuk mencetak generasi muslim yang berakhlak mulia, berilmu, dan bermanfaat bagi umat. Dengan kurikulum yang seimbang antara ilmu agama dan ilmu umum, kami berusaha membentuk santri yang siap menghadapi tantangan zaman tanpa melupakan nilai-nilai Islam.</p>
+                
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Santri Aktif</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Pengajar</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">15</div>
+                        <div class="stat-label">Tahun Berpengalaman</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">10</div>
+                        <div class="stat-label">Program Unggulan</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 20px;">Visi & Misi</h3>
+                <p><strong>Visi:</strong> Menjadi lembaga pendidikan Islam unggulan yang mencetak generasi Qur'ani dan berakhlak mulia.</p>
+                <p><strong>Misi:</strong> 
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Menyelenggarakan pendidikan Islam yang berkualitas</li>
+                        <li>Membangun karakter santri yang berakhlak mulia</li>
+                        <li>Mengembangkan potensi santri secara optimal</li>
+                        <li>Mempersiapkan santri untuk berkontribusi dalam masyarakat</li>
+                    </ul>
+                </p>
+            </div>
+            
+            <!-- Program Unggulan -->
+            <div class="programs-section">
+                <h2 style="text-align: center; margin-bottom: 30px; color: var(--primary);">Program Unggulan</h2>
+                
+                <div class="program-card">
+                    <div class="program-image">
+                        <i class="fas fa-quran"></i>
+                    </div>
+                    <div class="program-content">
+                        <h3>Program Tahfizh Al-Qur'an</h3>
+                        <p>Program menghafal Al-Qur'an dengan metode yang efektif dan bimbingan ustadz/ustadzah berpengalaman. Target hafalan disesuaikan dengan kemampuan santri, mulai dari juz 30 hingga 30 juz.</p>
+                    </div>
+                </div>
+                
+                <div class="program-card">
+                    <div class="program-image">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <div class="program-content">
+                        <h3>Pendidikan Formal & Diniyah</h3>
+                        <p>Kurikulum terintegrasi antara pendidikan formal (SD, SMP, SMA) dengan pendidikan diniyah (kitab kuning, bahasa Arab, fiqh, akidah, akhlak) untuk membentuk santri yang berwawasan luas dan berakhlak mulia.</p>
+                    </div>
+                </div>
+                
+                <div class="program-card">
+                    <div class="program-image">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <div class="program-content">
+                        <h3>Pengembangan Bakat & Keterampilan</h3>
+                        <p>Berbagai ekstrakurikuler untuk mengembangkan bakat dan minat santri, seperti kaligrafi, pidato, komputer, bahasa Inggris, olahraga, dan kesenian Islami.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pendaftaran Santri Baru -->
+            <div class="card">
+                <h2>Pendaftaran Santri Baru</h2>
+                <p>Pendaftaran santri baru tahun ajaran <strong>2025/2026 M. 1447/1448 H</strong> telah dibuka. Segera daftarkan putra/putri Anda untuk mendapatkan pendidikan terbaik di Ponpes Darul 'Izzi Wadda'wah.</p>
+                <p><strong>Persyaratan Pendaftaran:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Mengisi formulir pendaftaran online</li>
+                    <li>Foto copy KTP orang tua (Ayah dan Ibu)</li>
+                    <li>Foto copy Kartu Keluarga (KK)</li>
+                    <li>Foto copy ijazah terakhir</li>
+                    <li>Foto copy akte kelahiran</li>
+                    <li>Pas foto 3x4 (2 lembar)</li>
+                </ul>
+                <a href="#" class="btn" style="margin-top: 20px;" id="go-to-registration-home">Daftar Sekarang</a>
+            </div>
+            
+            <!-- Testimoni -->
+            <div class="testimonial-section">
+                <h2 style="text-align: center; margin-bottom: 30px; color: var(--primary);">Apa Kata Mereka?</h2>
+                
+                <div class="testimonial">
+                    <div class="testimonial-text">
+                        "Alhamdulillah, anak saya berkembang sangat pesat di Ponpes Darul 'Izzi. Tidak hanya dalam bidang akademik, tapi juga dalam pembentukan akhlak dan karakter Islami. Pengasuh dan ustadz/ustadzah sangat perhatian terhadap perkembangan setiap santri."
+                    </div>
+                    <div class="testimonial-author">- Bapak Ahmad, Orang Tua Santri</div>
+                </div>
+                
+                <div class="testimonial">
+                    <div class="testimonial-text">
+                        "Saya bersyukur bisa menuntut ilmu di Ponpes Darul 'Izzi. Selain mendapatkan ilmu agama yang kuat, saya juga dibekali dengan keterampilan dan wawasan yang diperlukan untuk melanjutkan pendidikan ke jenjang yang lebih tinggi."
+                    </div>
+                    <div class="testimonial-author">- Fatimah, Alumni Ponpes Darul 'Izzi</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman Pendaftaran -->
+        <div id="registration" class="page">
+            <div class="card">
+                <h2>Formulir Pendaftaran Santri Baru</h2>
+                
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                    <div class="step active" id="step-1">
+                        <div class="step-number">1</div>
+                        <div class="step-text">Buat Akun</div>
+                    </div>
+                    <div class="step" id="step-2">
+                        <div class="step-number">2</div>
+                        <div class="step-text">Isi Data</div>
+                    </div>
+                    <div class="step" id="step-3">
+                        <div class="step-number">3</div>
+                        <div class="step-text">Upload Berkas</div>
+                    </div>
+                </div>
+                
+                <!-- Step 1: Buat Akun -->
+                <div id="step-1-content">
+                    <h3>Buat Akun Terlebih Dahulu</h3>
+                    <p>Silakan buat akun atau login terlebih dahulu sebelum mengisi formulir pendaftaran.</p>
+                    
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm-password">Konfirmasi Password</label>
+                        <input type="password" id="confirm-password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parent-email">Email (Ayah/Ibu)</label>
+                        <input type="email" id="parent-email" required>
+                    </div>
+                    
+                    <button class="btn" id="create-account-btn">
+                        <span class="btn-text">Buat Akun</span>
+                    </button>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <p>Sudah punya akun? <a href="#" id="show-login">Login di sini</a></p>
+                    </div>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="login-form" style="display: none;">
+                    <h3>Login ke Akun Anda</h3>
+                    
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password">
+                    </div>
+                    
+                    <button class="btn" id="login-account-btn">
+                        <span class="btn-text">Login</span>
+                    </button>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <p>Belum punya akun? <a href="#" id="show-register">Buat akun di sini</a></p>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Isi Data -->
+                <div id="step-2-content" style="display: none;">
+                    <h3>Data Calon Santri dan Orang Tua</h3>
+                    
+                    <div class="form-group">
+                        <label for="parent-name">Nama Lengkap Orang Tua (Ayah/Ibu)</label>
+                        <input type="text" id="parent-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-name">Nama Lengkap Anak</label>
+                        <input type="text" id="student-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-age">Usia Anak</label>
+                        <input type="number" id="student-age" min="5" max="18" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parent-phone">Nomor Telepon (Ayah/Ibu)</label>
+                        <input type="tel" id="parent-phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parent-address">Alamat Lengkap</label>
+                        <textarea id="parent-address" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="back-to-step-1">Kembali</button>
+                        <button class="btn" id="next-to-step-3">Lanjut</button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Upload Berkas -->
+                <div id="step-3-content" style="display: none;">
+                    <h3>Upload Berkas Persyaratan</h3>
+                    
+                    <div class="upload-optimization">
+                        <h4><i class="fas fa-info-circle"></i> Tips Upload:</h4>
+                        <ul>
+                            <li>Pastikan file berukuran maksimal 8MB</li>
+                            <li>Format file yang diterima: PDF, JPG, JPEG, PNG</li>
+                            <li>Pastikan file jelas dan terbaca</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parent-ktp">Upload KTP Orang Tua (PDF/JPEG/PNG, maks 8MB)</label>
+                        <input type="file" id="parent-ktp" class="file-input" accept=".pdf,.jpg,.jpeg,.png" required>
+                        <div class="progress-container" id="parent-ktp-progress-container" style="display: none;">
+                            <div class="progress-bar" id="parent-ktp-progress-bar">0%</div>
+                        </div>
+                        <div class="upload-status" id="parent-ktp-status"></div>
+                        <div id="parent-ktp-preview" class="file-preview" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kk">Upload Kartu Keluarga (PDF/JPEG/PNG, maks 8MB)</label>
+                        <input type="file" id="kk" class="file-input" accept=".pdf,.jpg,.jpeg,.png" required>
+                        <div class="progress-container" id="kk-progress-container" style="display: none;">
+                            <div class="progress-bar" id="kk-progress-bar">0%</div>
+                        </div>
+                        <div class="upload-status" id="kk-status"></div>
+                        <div id="kk-preview" class="file-preview" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="certificate">Upload Ijazah Terakhir (PDF/JPEG/PNG, maks 8MB)</label>
+                        <input type="file" id="certificate" class="file-input" accept=".pdf,.jpg,.jpeg,.png" required>
+                        <div class="progress-container" id="certificate-progress-container" style="display: none;">
+                            <div class="progress-bar" id="certificate-progress-bar">0%</div>
+                        </div>
+                        <div class="upload-status" id="certificate-status"></div>
+                        <div id="certificate-preview" class="file-preview" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="birth-certificate">Upload Akte Kelahiran (PDF/JPEG/PNG, maks 8MB)</label>
+                        <input type="file" id="birth-certificate" class="file-input" accept=".pdf,.jpg,.jpeg,.png" required>
+                        <div class="progress-container" id="birth-certificate-progress-container" style="display: none;">
+                            <div class="progress-bar" id="birth-certificate-progress-bar">0%</div>
+                        </div>
+                        <div class="upload-status" id="birth-certificate-status"></div>
+                        <div id="birth-certificate-preview" class="file-preview" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="back-to-step-2">Kembali</button>
+                        <button class="btn btn-success" id="submit-registration">
+                            <span class="btn-text">Kirim Pendaftaran</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman Status Pendaftaran -->
+        <div id="status" class="page">
+            <div class="card">
+                <h2>Status Pendaftaran</h2>
+                <div class="login-prompt" id="login-prompt">
+                    <p>Silakan login untuk melihat status pendaftaran Anda.</p>
+                    <div class="form-group">
+                        <label for="status-login-email">Email</label>
+                        <input type="text" id="status-login-email">
+                    </div>
+                    <div class="form-group">
+                        <label for="status-login-password">Password</label>
+                        <input type="password" id="status-login-password">
+                    </div>
+                    <button class="btn" id="status-login-btn">
+                        <span class="btn-text">Login</span>
+                    </button>
+                </div>
+                
+                <div class="status-content" id="status-content" style="display: none;">
+                    <div class="applicant-info">
+                        <h3>Data Pendaftaran</h3>
+                        <p><strong>Nama Santri:</strong> <span id="status-student-name">-</span></p>
+                        <p><strong>Nama Orang Tua:</strong> <span id="status-parent-name">-</span></p>
+                        <p><strong>Usia:</strong> <span id="status-student-age">-</span> tahun</p>
+                        <p><strong>Telepon:</strong> <span id="status-parent-phone">-</span></p>
+                        <p><strong>Status Pendaftaran:</strong> <span id="registration-status" class="status-pending">Menunggu Konfirmasi</span></p>
+                        <p><strong>Status Pembayaran:</strong> <span id="payment-status" class="status-pending">Menunggu Pembayaran</span></p>
+                    </div>
+                    
+                    <div class="payment-info" style="margin-top: 20px;">
+                        <h3>Informasi Pembayaran</h3>
+                        <p>Setelah pendaftaran dikonfirmasi oleh admin, silakan lakukan pembayaran dengan menghubungi nomor WhatsApp berikut:</p>
+                        <div class="contact-info" style="margin: 15px 0;">
+                            <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                            <span>0877 4567 2106</span>
+                        </div>
+                        <p>Admin akan memberikan informasi lebih lanjut mengenai nominal dan metode pembayaran.</p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="status-logout-btn">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman Admin -->
+        <div id="admin" class="page">
+            <div class="card">
+                <h2>Login Admin</h2>
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="admin-username">Username</label>
+                        <input type="text" id="admin-username">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-password">Password</label>
+                        <input type="password" id="admin-password">
+                    </div>
+                    <button class="btn" id="admin-login-btn">
+                        <span class="btn-text">Login</span>
+                    </button>
+                </div>
+                
+                <div class="admin-content" id="admin-content" style="display: none;">
+                    <h2>Dashboard Admin</h2>
+                    
+                    <div class="dashboard-cards">
+                        <div class="dashboard-card">
+                            <h3>Total Pendaftar</h3>
+                            <div class="number" id="total-applicants">0</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Menunggu Konfirmasi</h3>
+                            <div class="number" id="pending-applicants">0</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Terkonfirmasi</h3>
+                            <div class="number" id="confirmed-applicants">0</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Sudah Bayar</h3>
+                            <div class="number" id="paid-applicants">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn" id="refresh-data">Refresh Data</button>
+                        <button class="btn btn-secondary" id="print-data">Cetak Data</button>
+                        <button class="btn btn-danger" id="admin-logout-btn">Logout</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="applicants-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Santri</th>
+                                    <th>Nama Orang Tua</th>
+                                    <th>Telepon</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Pembayaran</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicants-table-body">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="applicant-detail" style="display: none; margin-top: 30px;">
+                        <h3>Detail Pendaftar</h3>
+                        <div id="detail-content">
+                            <!-- Detail akan diisi oleh JavaScript -->
+                        </div>
+                        <div class="file-downloads" id="file-downloads">
+                            <!-- File download links akan diisi oleh JavaScript -->
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success" id="confirm-btn">Konfirmasi Pendaftaran</button>
+                            <button class="btn btn-success" id="confirm-payment-btn">Konfirmasi Pembayaran</button>
+                            <button class="btn btn-secondary" id="close-detail">Tutup</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Kontak Kami</h3>
+                    <div class="contact-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Dk. Muntuksari RT 01 RW 06 Rowosari Tembalang Semarang Jawa Tengah Indonesia Kode pos 50279</span>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-phone"></i>
+                        <span>0877 4567 2106</span>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-envelope"></i>
+                        <span>ydizwa@gmail.com</span>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Link Cepat</h3>
+                    <ul style="list-style: none;">
+                        <li><a href="#" class="nav-link" data-page="home" style="color: #ddd; text-decoration: none;">Beranda</a></li>
+                        <li><a href="#" class="nav-link" data-page="registration" style="color: #ddd; text-decoration: none;">Pendaftaran</a></li>
+                        <li><a href="#" class="nav-link" data-page="status" style="color: #ddd; text-decoration: none;">Status Pendaftaran</a></li>
+                        <li><a href="#" style="color: #ddd; text-decoration: none;">Tentang Kami</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Follow Kami</h3>
+                    <div style="display: flex; gap: 15px; margin-top: 15px;">
+                        <a href="#" style="color: white; font-size: 1.5rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color: white; font-size: 1.5rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="color: white; font-size: 1.5rem;"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2025 Ponpes Darul 'Izzi Wadda'wah. Semua Hak Dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== INISIALISASI FIREBASE =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyB94JO5jXfHIWIbvBc2Kc5bvTA9cXfhn0c",
+            authDomain: "ponpes-darul-izzi-1de3d.firebaseapp.com",
+            databaseURL: "https://ponpes-darul-izzi-1de3d-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "ponpes-darul-izzi-1de3d",
+            storageBucket: "ponpes-darul-izzi-1de3d.firebasestorage.app",
+            messagingSenderId: "455541699150",
+            appId: "1:455541699150:web:c6aa746d5bd99cb2d1091f"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+        const storage = firebase.storage();
+
+        // ===== FUNGSI UTAMA =====
+        
+        // Notification function
+        function showNotification(message, isError = false, isInfo = false) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            if (!notification || !notificationText) return;
+            
+            notificationText.textContent = message;
+            
+            // Reset classes
+            notification.className = 'notification';
+            
+            if (isError) {
+                notification.classList.add('error');
+                notification.querySelector('i').className = 'fas fa-exclamation-circle';
+            } else if (isInfo) {
+                notification.classList.add('info');
+                notification.querySelector('i').className = 'fas fa-info-circle';
+            } else {
+                notification.querySelector('i').className = 'fas fa-check-circle';
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+
+        // Loading overlay functions
+        function showLoading(message = 'Memproses...') {
+            const overlay = document.getElementById('loading-overlay');
+            const text = document.getElementById('loading-text');
+            if (overlay && text) {
+                text.textContent = message;
+                overlay.style.display = 'flex';
+            }
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+
+        // Fungsi untuk memeriksa apakah elemen ada sebelum mengaksesnya
+        function safeGetElement(id) {
+            const element = document.getElementById(id);
+            if (!element) {
+                console.warn(`Element with id '${id}' not found`);
+            }
+            return element;
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // ===== NAVIGASI =====
+        
+        // Fungsi untuk berpindah halaman
+        function showPage(pageId) {
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Tampilkan halaman yang dipilih
+            const targetPage = safeGetElement(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            // Update navigasi aktif
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            const activeLink = document.querySelector(`[data-page="${pageId}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+            
+            // Scroll ke atas
+            window.scrollTo(0, 0);
+        }
+
+        // ===== UPLOAD FILE YANG DIPERBAIKI =====
+        
+        // Fungsi untuk upload file dengan progress tracking
+        function uploadFile(file, fileType) {
+            return new Promise((resolve, reject) => {
+                const user = auth.currentUser;
+                if (!user) {
+                    reject(new Error('User not logged in'));
+                    return;
+                }
+
+                // Dapatkan elemen progress
+                const progressContainer = safeGetElement(`${fileType}-progress-container`);
+                const progressBar = safeGetElement(`${fileType}-progress-bar`);
+                const statusElement = safeGetElement(`${fileType}-status`);
+
+                // Tampilkan progress bar
+                if (progressContainer) progressContainer.style.display = 'block';
+                if (statusElement) statusElement.textContent = 'Memulai upload...';
+                
+                const fileRef = storage.ref().child(`documents/${user.uid}/${fileType}_${Date.now()}_${file.name}`);
+                
+                const uploadTask = fileRef.put(file);
+                
+                uploadTask.on('state_changed',
+                    (snapshot) => {
+                        // Update progress
+                        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                        if (progressBar) {
+                            progressBar.style.width = progress + '%';
+                            progressBar.textContent = Math.round(progress) + '%';
+                        }
+                        if (statusElement) {
+                            statusElement.textContent = `Mengupload... ${Math.round(progress)}%`;
+                        }
+                    },
+                    (error) => {
+                        if (statusElement) statusElement.textContent = 'Upload gagal!';
+                        reject(error);
+                    },
+                    () => {
+                        uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
+                            if (statusElement) statusElement.textContent = 'Upload selesai!';
+                            resolve(downloadURL);
+                        });
+                    }
+                );
+            });
+        }
+
+        // Fungsi untuk menampilkan preview file
+        function showFilePreview(file, previewContainerId) {
+            const previewContainer = safeGetElement(previewContainerId);
+            if (!previewContainer) return;
+            
+            previewContainer.innerHTML = '';
+            previewContainer.style.display = 'flex';
+            
+            const fileInfo = document.createElement('div');
+            fileInfo.className = 'file-preview-info';
+            
+            const fileName = document.createElement('div');
+            fileName.className = 'file-preview-name';
+            fileName.textContent = file.name;
+            
+            const fileSize = document.createElement('div');
+            fileSize.className = 'file-preview-size';
+            fileSize.textContent = formatFileSize(file.size);
+            
+            fileInfo.appendChild(fileName);
+            fileInfo.appendChild(fileSize);
+            
+            const removeBtn = document.createElement('div');
+            removeBtn.className = 'file-remove';
+            removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+            removeBtn.onclick = function() {
+                previewContainer.style.display = 'none';
+                // Reset file input
+                const fileInput = document.querySelector(`#${previewContainerId.replace('-preview', '')}`);
+                if (fileInput) fileInput.value = '';
+            };
+            
+            // Jika file adalah gambar, tampilkan preview
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    previewContainer.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Untuk file non-gambar, tampilkan ikon
+                const fileIcon = document.createElement('div');
+                fileIcon.innerHTML = '<i class="fas fa-file" style="font-size: 2rem; color: #666;"></i>';
+                previewContainer.appendChild(fileIcon);
+            }
+            
+            previewContainer.appendChild(fileInfo);
+            previewContainer.appendChild(removeBtn);
+        }
+
+        // ===== EVENT LISTENERS =====
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Event listener untuk navigasi
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    if (pageId) {
+                        showPage(pageId);
+                    }
+                });
+            });
+
+            // Event listener untuk tombol "Daftar Sekarang" di beranda
+            const goToRegistrationBtns = document.querySelectorAll('#go-to-registration, #go-to-registration-home');
+            goToRegistrationBtns.forEach(btn => {
+                if (btn) {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        showPage('registration');
+                    });
+                }
+            });
+
+            // ===== FORM PENDAFTARAN =====
+            
+            // Show/hide login form in registration page
+            const showLoginBtn = safeGetElement('show-login');
+            if (showLoginBtn) {
+                showLoginBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const step1Content = safeGetElement('step-1-content');
+                    const loginForm = safeGetElement('login-form');
+                    if (step1Content && loginForm) {
+                        step1Content.style.display = 'none';
+                        loginForm.style.display = 'block';
+                    }
+                });
+            }
+
+            const showRegisterBtn = safeGetElement('show-register');
+            if (showRegisterBtn) {
+                showRegisterBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const step1Content = safeGetElement('step-1-content');
+                    const loginForm = safeGetElement('login-form');
+                    if (step1Content && loginForm) {
+                        step1Content.style.display = 'block';
+                        loginForm.style.display = 'none';
+                    }
+                });
+            }
+
+            // File preview handlers
+            const fileInputs = [
+                { id: 'parent-ktp', preview: 'parent-ktp-preview' },
+                { id: 'kk', preview: 'kk-preview' },
+                { id: 'certificate', preview: 'certificate-preview' },
+                { id: 'birth-certificate', preview: 'birth-certificate-preview' }
+            ];
+
+            fileInputs.forEach(input => {
+                const fileInput = safeGetElement(input.id);
+                if (fileInput) {
+                    fileInput.addEventListener('change', function(e) {
+                        if (this.files && this.files[0]) {
+                            showFilePreview(this.files[0], input.preview);
+                        }
+                    });
+                }
+            });
+
+            // Create account
+            const createAccountBtn = safeGetElement('create-account-btn');
+            if (createAccountBtn) {
+                createAccountBtn.addEventListener('click', function() {
+                    const username = safeGetElement('username')?.value;
+                    const password = safeGetElement('password')?.value;
+                    const confirmPassword = safeGetElement('confirm-password')?.value;
+                    const email = safeGetElement('parent-email')?.value;
+                    
+                    if (!username || !password || !confirmPassword || !email) {
+                        showNotification('Harap lengkapi semua field!', true);
+                        return;
+                    }
+                    
+                    if (password !== confirmPassword) {
+                        showNotification('Password dan konfirmasi password tidak cocok!', true);
+                        return;
+                    }
+                    
+                    if (password.length < 6) {
+                        showNotification('Password harus minimal 6 karakter!', true);
+                        return;
+                    }
+                    
+                    // Show loading
+                    const btnText = createAccountBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.innerHTML = '<div class="loading-spinner"></div> Membuat Akun...';
+                    }
+                    createAccountBtn.disabled = true;
+                    
+                    // Create user with email and password
+                    auth.createUserWithEmailAndPassword(email, password)
+                        .then((userCredential) => {
+                            const user = userCredential.user;
+                            
+                            // Save username to database
+                            return database.ref('users/' + user.uid).set({
+                                username: username,
+                                email: email,
+                                accountCreated: true,
+                                timestamp: firebase.database.ServerValue.TIMESTAMP
+                            });
+                        })
+                        .then(() => {
+                            showNotification('Akun berhasil dibuat! Silakan lanjutkan mengisi data pendaftaran.');
+                            moveToStep(2);
+                        })
+                        .catch((error) => {
+                            console.error('Error:', error);
+                            showNotification('Terjadi kesalahan: ' + error.message, true);
+                        })
+                        .finally(() => {
+                            // Reset button
+                            if (btnText) {
+                                btnText.textContent = 'Buat Akun';
+                            }
+                            createAccountBtn.disabled = false;
+                        });
+                });
+            }
+
+            // Login to account in registration page
+            const loginAccountBtn = safeGetElement('login-account-btn');
+            if (loginAccountBtn) {
+                loginAccountBtn.addEventListener('click', function() {
+                    const email = safeGetElement('login-email')?.value;
+                    const password = safeGetElement('login-password')?.value;
+                    
+                    if (!email || !password) {
+                        showNotification('Harap lengkapi email dan password!', true);
+                        return;
+                    }
+                    
+                    // Show loading
+                    const btnText = loginAccountBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.innerHTML = '<div class="loading-spinner"></div> Login...';
+                    }
+                    loginAccountBtn.disabled = true;
+                    
+                    auth.signInWithEmailAndPassword(email, password)
+                        .then((userCredential) => {
+                            const user = userCredential.user;
+                            
+                            // Check if user has completed registration
+                            return database.ref('users/' + user.uid).once('value');
+                        })
+                        .then((snapshot) => {
+                            const userData = snapshot.val();
+                            
+                            if (userData && userData.accountCreated) {
+                                showNotification('Login berhasil!');
+                                
+                                // If user has already submitted registration, redirect to status page
+                                if (userData.studentName) {
+                                    showPage('status');
+                                } else {
+                                    // Move to step 2 to complete registration
+                                    moveToStep(2);
+                                    
+                                    // Pre-fill data if available
+                                    const parentNameInput = safeGetElement('parent-name');
+                                    const studentNameInput = safeGetElement('student-name');
+                                    const studentAgeInput = safeGetElement('student-age');
+                                    const parentPhoneInput = safeGetElement('parent-phone');
+                                    const parentAddressInput = safeGetElement('parent-address');
+                                    
+                                    if (parentNameInput && userData.parentName) {
+                                        parentNameInput.value = userData.parentName;
+                                    }
+                                    if (studentNameInput && userData.studentName) {
+                                        studentNameInput.value = userData.studentName;
+                                    }
+                                    if (studentAgeInput && userData.studentAge) {
+                                        studentAgeInput.value = userData.studentAge;
+                                    }
+                                    if (parentPhoneInput && userData.parentPhone) {
+                                        parentPhoneInput.value = userData.parentPhone;
+                                    }
+                                    if (parentAddressInput && userData.parentAddress) {
+                                        parentAddressInput.value = userData.parentAddress;
+                                    }
+                                }
+                            } else {
+                                showNotification('Akun belum terdaftar. Silakan buat akun terlebih dahulu.', true);
+                                auth.signOut();
+                            }
+                        })
+                        .catch((error) => {
+                            console.error('Error:', error);
+                            showNotification('Login gagal: ' + error.message, true);
+                        })
+                        .finally(() => {
+                            // Reset button
+                            if (btnText) {
+                                btnText.textContent = 'Login';
+                            }
+                            loginAccountBtn.disabled = false;
+                        });
+                });
+            }
+
+            // Move to step 2
+            const nextToStep3Btn = safeGetElement('next-to-step-3');
+            if (nextToStep3Btn) {
+                nextToStep3Btn.addEventListener('click', function() {
+                    const parentName = safeGetElement('parent-name')?.value;
+                    const studentName = safeGetElement('student-name')?.value;
+                    const studentAge = safeGetElement('student-age')?.value;
+                    const parentPhone = safeGetElement('parent-phone')?.value;
+                    const parentAddress = safeGetElement('parent-address')?.value;
+                    
+                    if (!parentName || !studentName || !studentAge || !parentPhone || !parentAddress) {
+                        showNotification('Harap lengkapi semua data terlebih dahulu!', true);
+                        return;
+                    }
+                    
+                    // Save data to database temporarily
+                    const user = auth.currentUser;
+                    if (user) {
+                        database.ref('users/' + user.uid).update({
+                            parentName: parentName,
+                            studentName: studentName,
+                            studentAge: studentAge,
+                            parentPhone: parentPhone,
+                            parentAddress: parentAddress
+                        });
+                    }
+                    
+                    moveToStep(3);
+                });
+            }
+
+            // Back to step 1
+            const backToStep1Btn = safeGetElement('back-to-step-1');
+            if (backToStep1Btn) {
+                backToStep1Btn.addEventListener('click', function() {
+                    moveToStep(1);
+                });
+            }
+
+            // Back to step 2
+            const backToStep2Btn = safeGetElement('back-to-step-2');
+            if (backToStep2Btn) {
+                backToStep2Btn.addEventListener('click', function() {
+                    moveToStep(2);
+                });
+            }
+
+            // Submit registration dengan upload yang diperbaiki
+            const submitRegistrationBtn = safeGetElement('submit-registration');
+            if (submitRegistrationBtn) {
+                submitRegistrationBtn.addEventListener('click', async function() {
+                    const user = auth.currentUser;
+                    
+                    if (!user) {
+                        showNotification('Silakan login terlebih dahulu!', true);
+                        return;
+                    }
+                    
+                    const parentName = safeGetElement('parent-name')?.value;
+                    const studentName = safeGetElement('student-name')?.value;
+                    const studentAge = safeGetElement('student-age')?.value;
+                    const parentPhone = safeGetElement('parent-phone')?.value;
+                    const parentAddress = safeGetElement('parent-address')?.value;
+                    
+                    // Get files
+                    const parentKTPFile = safeGetElement('parent-ktp')?.files[0];
+                    const kkFile = safeGetElement('kk')?.files[0];
+                    const certificateFile = safeGetElement('certificate')?.files[0];
+                    const birthCertificateFile = safeGetElement('birth-certificate')?.files[0];
+                    
+                    if (!parentKTPFile || !kkFile || !certificateFile || !birthCertificateFile) {
+                        showNotification('Harap upload semua berkas persyaratan!', true);
+                        return;
+                    }
+
+                    // Show loading state
+                    const submitBtn = safeGetElement('submit-registration');
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.innerHTML = '<div class="loading-spinner"></div> Mengirim...';
+                    }
+                    submitBtn.disabled = true;
+
+                    try {
+                        showNotification('Memulai upload file...', false, true);
+
+                        // Upload semua file
+                        const [ktpUrl, kkUrl, certificateUrl, birthCertificateUrl] = await Promise.all([
+                            uploadFile(parentKTPFile, 'parent-ktp'),
+                            uploadFile(kkFile, 'kk'),
+                            uploadFile(certificateFile, 'certificate'),
+                            uploadFile(birthCertificateFile, 'birth-certificate')
+                        ]);
+
+                        // Simpan data ke database
+                        await database.ref('users/' + user.uid).update({
+                            parentName: parentName,
+                            studentName: studentName,
+                            studentAge: studentAge,
+                            parentPhone: parentPhone,
+                            parentAddress: parentAddress,
+                            ktpUrl: ktpUrl,
+                            kkUrl: kkUrl,
+                            certificateUrl: certificateUrl,
+                            birthCertificateUrl: birthCertificateUrl,
+                            status: 'pending',
+                            paymentStatus: 'pending',
+                            registrationCompleted: true,
+                            registrationTimestamp: firebase.database.ServerValue.TIMESTAMP
+                        });
+
+                        showNotification('Pendaftaran berhasil!');
+                        
+                        // Redirect ke status page
+                        showPage('status');
+                        
+                    } catch (error) {
+                        console.error('Error:', error);
+                        showNotification('Terjadi kesalahan: ' + error.message, true);
+                    } finally {
+                        // Reset button state
+                        if (btnText) {
+                            btnText.textContent = 'Kirim Pendaftaran';
+                        }
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            // ===== HALAMAN STATUS =====
+            
+            // User login for status check
+            const statusLoginBtn = safeGetElement('status-login-btn');
+            if (statusLoginBtn) {
+                statusLoginBtn.addEventListener('click', function() {
+                    const email = safeGetElement('status-login-email')?.value;
+                    const password = safeGetElement('status-login-password')?.value;
+                    
+                    if (!email || !password) {
+                        showNotification('Harap lengkapi email dan password!', true);
+                        return;
+                    }
+                    
+                    // Show loading
+                    const btnText = statusLoginBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.innerHTML = '<div class="loading-spinner"></div> Login...';
+                    }
+                    statusLoginBtn.disabled = true;
+                    
+                    auth.signInWithEmailAndPassword(email, password)
+                        .then((userCredential) => {
+                            const user = userCredential.user;
+                            
+                            // Get user data from database
+                            return database.ref('users/' + user.uid).once('value');
+                        })
+                        .then((snapshot) => {
+                            const userData = snapshot.val();
+                            
+                            // Show status content
+                            const loginPrompt = safeGetElement('login-prompt');
+                            const statusContent = safeGetElement('status-content');
+                            if (loginPrompt && statusContent) {
+                                loginPrompt.style.display = 'none';
+                                statusContent.style.display = 'block';
+                            }
+                            
+                            // Populate user data
+                            const statusStudentName = safeGetElement('status-student-name');
+                            const statusParentName = safeGetElement('status-parent-name');
+                            const statusStudentAge = safeGetElement('status-student-age');
+                            const statusParentPhone = safeGetElement('status-parent-phone');
+                            
+                            if (statusStudentName) statusStudentName.textContent = userData.studentName || '-';
+                            if (statusParentName) statusParentName.textContent = userData.parentName || '-';
+                            if (statusStudentAge) statusStudentAge.textContent = userData.studentAge || '-';
+                            if (statusParentPhone) statusParentPhone.textContent = userData.parentPhone || '-';
+                            
+                            // Update status display
+                            const statusElement = safeGetElement('registration-status');
+                            const paymentElement = safeGetElement('payment-status');
+                            
+                            if (statusElement) {
+                                statusElement.textContent = userData.status === 'confirmed' ? 'Terkonfirmasi' : 'Menunggu Konfirmasi';
+                                statusElement.className = userData.status === 'confirmed' ? 'status-confirmed' : 'status-pending';
+                            }
+                            
+                            if (paymentElement) {
+                                paymentElement.textContent = userData.paymentStatus === 'paid' ? 'Lunas' : 'Menunggu Pembayaran';
+                                paymentElement.className = userData.paymentStatus === 'paid' ? 'status-paid' : 'status-pending';
+                            }
+                            
+                            showNotification('Login berhasil!');
+                        })
+                        .catch((error) => {
+                            console.error('Error:', error);
+                            showNotification('Login gagal: ' + error.message, true);
+                        })
+                        .finally(() => {
+                            // Reset button
+                            if (btnText) {
+                                btnText.textContent = 'Login';
+                            }
+                            statusLoginBtn.disabled = false;
+                        });
+                });
+            }
+
+            // Logout for user
+            const statusLogoutBtn = safeGetElement('status-logout-btn');
+            if (statusLogoutBtn) {
+                statusLogoutBtn.addEventListener('click', function() {
+                    auth.signOut()
+                        .then(() => {
+                            const loginPrompt = safeGetElement('login-prompt');
+                            const statusContent = safeGetElement('status-content');
+                            const statusLoginEmail = safeGetElement('status-login-email');
+                            const statusLoginPassword = safeGetElement('status-login-password');
+                            
+                            if (loginPrompt && statusContent) {
+                                loginPrompt.style.display = 'block';
+                                statusContent.style.display = 'none';
+                            }
+                            
+                            if (statusLoginEmail && statusLoginPassword) {
+                                statusLoginEmail.value = '';
+                                statusLoginPassword.value = '';
+                            }
+                            
+                            showNotification('Logout berhasil!');
+                        })
+                        .catch((error) => {
+                            console.error('Error:', error);
+                            showNotification('Terjadi kesalahan saat logout', true);
+                        });
+                });
+            }
+
+            // ===== HALAMAN ADMIN =====
+            
+            // Admin login
+            const adminLoginBtn = safeGetElement('admin-login-btn');
+            if (adminLoginBtn) {
+                adminLoginBtn.addEventListener('click', function() {
+                    const username = safeGetElement('admin-username')?.value;
+                    const password = safeGetElement('admin-password')?.value;
+                    
+                    if (!username || !password) {
+                        showNotification('Harap lengkapi username dan password!', true);
+                        return;
+                    }
+                    
+                    // Show loading
+                    const btnText = adminLoginBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.innerHTML = '<div class="loading-spinner"></div> Login...';
+                    }
+                    adminLoginBtn.disabled = true;
+                    
+                    // Simple admin authentication
+                    if (username === 'admin' && password === 'admin123') {
+                        setTimeout(() => {
+                            const loginForm = document.querySelector('.login-form');
+                            const adminContent = safeGetElement('admin-content');
+                            
+                            if (loginForm && adminContent) {
+                                loginForm.style.display = 'none';
+                                adminContent.style.display = 'block';
+                            }
+                            
+                            // Load admin data
+                            loadAdminData();
+                            
+                            showNotification('Login admin berhasil!');
+                            
+                            // Reset button
+                            if (btnText) {
+                                btnText.textContent = 'Login';
+                            }
+                            adminLoginBtn.disabled = false;
+                        }, 1000);
+                    } else {
+                        showNotification('Username atau password admin salah!', true);
+                        // Reset button
+                        if (btnText) {
+                            btnText.textContent = 'Login';
+                        }
+                        adminLoginBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Admin logout
+            const adminLogoutBtn = safeGetElement('admin-logout-btn');
+            if (adminLogoutBtn) {
+                adminLogoutBtn.addEventListener('click', function() {
+                    const loginForm = document.querySelector('.login-form');
+                    const adminContent = safeGetElement('admin-content');
+                    const adminUsername = safeGetElement('admin-username');
+                    const adminPassword = safeGetElement('admin-password');
+                    
+                    if (loginForm && adminContent) {
+                        loginForm.style.display = 'block';
+                        adminContent.style.display = 'none';
+                    }
+                    
+                    if (adminUsername && adminPassword) {
+                        adminUsername.value = '';
+                        adminPassword.value = '';
+                    }
+                    
+                    showNotification('Logout admin berhasil!');
+                });
+            }
+
+            // Refresh data button
+            const refreshDataBtn = safeGetElement('refresh-data');
+            if (refreshDataBtn) {
+                refreshDataBtn.addEventListener('click', function() {
+                    loadAdminData();
+                    showNotification('Data diperbarui!', false, true);
+                });
+            }
+        });
+
+        // ===== FUNGSI PEMBANTU =====
+        
+        // Function to move between steps
+        function moveToStep(stepNumber) {
+            // Hide all step contents
+            const step1Content = safeGetElement('step-1-content');
+            const loginForm = safeGetElement('login-form');
+            const step2Content = safeGetElement('step-2-content');
+            const step3Content = safeGetElement('step-3-content');
+            
+            if (step1Content) step1Content.style.display = 'none';
+            if (loginForm) loginForm.style.display = 'none';
+            if (step2Content) step2Content.style.display = 'none';
+            if (step3Content) step3Content.style.display = 'none';
+            
+            // Reset step indicators
+            const step1 = safeGetElement('step-1');
+            const step2 = safeGetElement('step-2');
+            const step3 = safeGetElement('step-3');
+            
+            if (step1) step1.classList.remove('active', 'completed');
+            if (step2) step2.classList.remove('active', 'completed');
+            if (step3) step3.classList.remove('active', 'completed');
+            
+            // Show current step content and update indicators
+            if (stepNumber === 1) {
+                if (step1Content) step1Content.style.display = 'block';
+                if (step1) step1.classList.add('active');
+            } else if (stepNumber === 2) {
+                if (step2Content) step2Content.style.display = 'block';
+                if (step1) step1.classList.add('completed');
+                if (step2) step2.classList.add('active');
+            } else if (stepNumber === 3) {
+                if (step3Content) step3Content.style.display = 'block';
+                if (step1) step1.classList.add('completed');
+                if (step2) step2.classList.add('completed');
+                if (step3) step3.classList.add('active');
+            }
+        }
+
+        // Function to load admin data
+        function loadAdminData() {
+            showLoading('Memuat data pendaftar...');
+            
+            database.ref('users').once('value')
+                .then((snapshot) => {
+                    const users = snapshot.val();
+                    const tableBody = safeGetElement('applicants-table-body');
+                    if (!tableBody) return;
+                    
+                    tableBody.innerHTML = '';
+                    
+                    let totalApplicants = 0;
+                    let pendingApplicants = 0;
+                    let confirmedApplicants = 0;
+                    let paidApplicants = 0;
+                    
+                    if (users) {
+                        Object.keys(users).forEach((userId, index) => {
+                            const user = users[userId];
+                            if (user.registrationCompleted) {
+                                totalApplicants++;
+                                
+                                if (user.status === 'confirmed') confirmedApplicants++;
+                                else pendingApplicants++;
+                                
+                                if (user.paymentStatus === 'paid') paidApplicants++;
+                                
+                                const row = document.createElement('tr');
+                                row.innerHTML = `
+                                    <td>${index + 1}</td>
+                                    <td>${user.studentName || '-'}</td>
+                                    <td>${user.parentName || '-'}</td>
+                                    <td>${user.parentPhone || '-'}</td>
+                                    <td>${user.email || '-'}</td>
+                                    <td><span class="${user.status === 'confirmed' ? 'status-confirmed' : 'status-pending'}">${user.status === 'confirmed' ? 'Terkonfirmasi' : 'Menunggu'}</span></td>
+                                    <td><span class="${user.paymentStatus === 'paid' ? 'status-paid' : 'status-pending'}">${user.paymentStatus === 'paid' ? 'Lunas' : 'Menunggu'}</span></td>
+                                    <td>
+                                        <button class="btn btn-small view-detail" data-userid="${userId}">Detail</button>
+                                    </td>
+                                `;
+                                tableBody.appendChild(row);
+                            }
+                        });
+                    }
+                    
+                    // Update dashboard cards
+                    safeGetElement('total-applicants').textContent = totalApplicants;
+                    safeGetElement('pending-applicants').textContent = pendingApplicants;
+                    safeGetElement('confirmed-applicants').textContent = confirmedApplicants;
+                    safeGetElement('paid-applicants').textContent = paidApplicants;
+                    
+                    // Add event listeners to detail buttons
+                    document.querySelectorAll('.view-detail').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const userId = this.getAttribute('data-userid');
+                            showApplicantDetail(userId);
+                        });
+                    });
+                })
+                .catch((error) => {
+                    console.error('Error loading admin data:', error);
+                    showNotification('Gagal memuat data', true);
+                })
+                .finally(() => {
+                    hideLoading();
+                });
+        }
+
+        // Function to show applicant details
+        function showApplicantDetail(userId) {
+            showLoading('Memuat detail pendaftar...');
+            
+            database.ref('users/' + userId).once('value')
+                .then((snapshot) => {
+                    const user = snapshot.val();
+                    const detailContent = safeGetElement('detail-content');
+                    const fileDownloads = safeGetElement('file-downloads');
+                    const applicantDetail = safeGetElement('applicant-detail');
+                    
+                    if (!detailContent || !fileDownloads || !applicantDetail) return;
+                    
+                    // Populate detail content
+                    detailContent.innerHTML = `
+                        <p><strong>Nama Santri:</strong> ${user.studentName || '-'}</p>
+                        <p><strong>Usia:</strong> ${user.studentAge || '-'} tahun</p>
+                        <p><strong>Nama Orang Tua:</strong> ${user.parentName || '-'}</p>
+                        <p><strong>Telepon:</strong> ${user.parentPhone || '-'}</p>
+                        <p><strong>Email:</strong> ${user.email || '-'}</p>
+                        <p><strong>Alamat:</strong> ${user.parentAddress || '-'}</p>
+                        <p><strong>Status Pendaftaran:</strong> <span class="${user.status === 'confirmed' ? 'status-confirmed' : 'status-pending'}">${user.status === 'confirmed' ? 'Terkonfirmasi' : 'Menunggu Konfirmasi'}</span></p>
+                        <p><strong>Status Pembayaran:</strong> <span class="${user.paymentStatus === 'paid' ? 'status-paid' : 'status-pending'}">${user.paymentStatus === 'paid' ? 'Lunas' : 'Menunggu Pembayaran'}</span></p>
+                    `;
+                    
+                    // Populate file downloads
+                    fileDownloads.innerHTML = '<h4>Berkas Pendaftaran</h4>';
+                    
+                    if (user.ktpUrl) {
+                        fileDownloads.innerHTML += `
+                            <a href="${user.ktpUrl}" target="_blank" class="download-link">
+                                <i class="fas fa-download"></i> KTP Orang Tua
+                            </a>
+                        `;
+                    }
+                    
+                    if (user.kkUrl) {
+                        fileDownloads.innerHTML += `
+                            <a href="${user.kkUrl}" target="_blank" class="download-link">
+                                <i class="fas fa-download"></i> Kartu Keluarga
+                            </a>
+                        `;
+                    }
+                    
+                    if (user.certificateUrl) {
+                        fileDownloads.innerHTML += `
+                            <a href="${user.certificateUrl}" target="_blank" class="download-link">
+                                <i class="fas fa-download"></i> Ijazah Terakhir
+                            </a>
+                        `;
+                    }
+                    
+                    if (user.birthCertificateUrl) {
+                        fileDownloads.innerHTML += `
+                            <a href="${user.birthCertificateUrl}" target="_blank" class="download-link">
+                                <i class="fas fa-download"></i> Akte Kelahiran
+                            </a>
+                        `;
+                    }
+                    
+                    // Show detail section
+                    applicantDetail.style.display = 'block';
+                    
+                    // Set up action buttons
+                    const confirmBtn = safeGetElement('confirm-btn');
+                    const confirmPaymentBtn = safeGetElement('confirm-payment-btn');
+                    const closeDetailBtn = safeGetElement('close-detail');
+                    
+                    if (confirmBtn) {
+                        confirmBtn.onclick = function() {
+                            database.ref('users/' + userId).update({
+                                status: 'confirmed'
+                            }).then(() => {
+                                showNotification('Pendaftaran berhasil dikonfirmasi!');
+                                loadAdminData();
+                                showApplicantDetail(userId);
+                            });
+                        };
+                    }
+                    
+                    if (confirmPaymentBtn) {
+                        confirmPaymentBtn.onclick = function() {
+                            database.ref('users/' + userId).update({
+                                paymentStatus: 'paid'
+                            }).then(() => {
+                                showNotification('Pembayaran berhasil dikonfirmasi!');
+                                loadAdminData();
+                                showApplicantDetail(userId);
+                            });
+                        };
+                    }
+                    
+                    if (closeDetailBtn) {
+                        closeDetailBtn.onclick = function() {
+                            applicantDetail.style.display = 'none';
+                        };
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error loading applicant detail:', error);
+                    showNotification('Gagal memuat detail', true);
+                })
+                .finally(() => {
+                    hideLoading();
+                });
+        }
+
+        // ===== INISIALISASI APLIKASI =====
+        
+        // Check if user is already logged in
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                database.ref('users/' + user.uid).once('value')
+                    .then((snapshot) => {
+                        if (snapshot.exists()) {
+                            const userData = snapshot.val();
+                            
+                            // User exists in database, show status page if on status page
+                            if (document.getElementById('status')?.classList.contains('active')) {
+                                const loginPrompt = safeGetElement('login-prompt');
+                                const statusContent = safeGetElement('status-content');
+                                
+                                if (loginPrompt && statusContent) {
+                                    loginPrompt.style.display = 'none';
+                                    statusContent.style.display = 'block';
+                                }
+                                
+                                const statusStudentName = safeGetElement('status-student-name');
+                                const statusParentName = safeGetElement('status-parent-name');
+                                const statusStudentAge = safeGetElement('status-student-age');
+                                const statusParentPhone = safeGetElement('status-parent-phone');
+                                const statusElement = safeGetElement('registration-status');
+                                const paymentElement = safeGetElement('payment-status');
+                                
+                                if (statusStudentName) statusStudentName.textContent = userData.studentName || '-';
+                                if (statusParentName) statusParentName.textContent = userData.parentName || '-';
+                                if (statusStudentAge) statusStudentAge.textContent = userData.studentAge || '-';
+                                if (statusParentPhone) statusParentPhone.textContent = userData.parentPhone || '-';
+                                
+                                if (statusElement) {
+                                    statusElement.textContent = userData.status === 'confirmed' ? 'Terkonfirmasi' : 'Menunggu Konfirmasi';
+                                    statusElement.className = userData.status === 'confirmed' ? 'status-confirmed' : 'status-pending';
+                                }
+                                
+                                if (paymentElement) {
+                                    paymentElement.textContent = userData.paymentStatus === 'paid' ? 'Lunas' : 'Menunggu Pembayaran';
+                                    paymentElement.className = userData.paymentStatus === 'paid' ? 'status-paid' : 'status-pending';
+                                }
+                            }
+                            
+                            // If on registration page and user has completed registration, redirect to status
+                            if (document.getElementById('registration')?.classList.contains('active') && userData.registrationCompleted) {
+                                showPage('status');
+                            }
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Error:', error);
+                    });
+            } else {
+                // User is signed out
+                if (document.getElementById('status')?.classList.contains('active')) {
+                    const loginPrompt = safeGetElement('login-prompt');
+                    const statusContent = safeGetElement('status-content');
+                    
+                    if (loginPrompt && statusContent) {
+                        loginPrompt.style.display = 'block';
+                        statusContent.style.display = 'none';
+                    }
+                }
+                
+                // If on registration page, reset to step 1
+                if (document.getElementById('registration')?.classList.contains('active')) {
+                    moveToStep(1);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
